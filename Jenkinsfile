@@ -1,25 +1,23 @@
-pipeline {
+pipeline{
     agent any
-
-    stages {
-        stage('Code') {
-            steps {
-              git 'https://github.com/ramyachetty/web-app.git'
+    stages{
+        stage('docker-img'){
+            steps{
+                sh 'docker build -t harthikk1/webapp /home/ec2-user/web-app'
             }
         }
-        stage('code-build') {
-            steps {
-                 sh "mvn clean package"
+        stage('docker-deploy'){
+            steps{
+                sh 'docker run -itd -p 8088:8080 harthikk1/webapp'
             }
         }
-        stage('Image-build') {
-            steps {
-                sh 'docker build -t tomcat:app .'
-            }
-        }
-        stage('Deploy') {
-            steps {
-              sh 'docker run -itd --name app1 -p 8081:8080 tomcat:app'
+        stage('docker-push'){
+            steps{
+                script{
+                      withDockerRegistry(credentialsId: 'Docker-cred') {
+                    sh 'docker push harthikk1/webapp'
+                              }
+                }
             }
         }
     }
